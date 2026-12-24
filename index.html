@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GT3 Racing | Powertrain Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="track" aria-label="3D vehicle physics testing surface"></canvas>
+  <div class="panels">
+    <main>
+      <div class="lab-heading">
+        <h1><a href="race.html" title="Open sprint race">GT3 • Race</a></h1>
+        <button id="camera" type="button" title="Change camera (C)" aria-keyshortcuts="C" disabled>View</button>
+      </div>
+      <p id="status" role="status">Initializing renderer…</p>
+      <div class="telemetry"><div><strong id="speed">0</strong><small> km/h</small></div><div><strong id="gear">1</strong><small> gear</small></div><div><strong id="rpm">1000</strong><small> rpm</small></div></div>
+      <div id="setup" role="group" aria-label="Driver aids and grip">
+        <button type="button" data-setting="abs" aria-label="ABS" aria-pressed="true" aria-keyshortcuts="B" title="Anti-lock braking (B)" disabled>ABS <span>On</span></button>
+        <button type="button" data-setting="tc" aria-label="TC" aria-pressed="true" aria-keyshortcuts="T" title="Traction control (T)" disabled>TC <span>On</span></button>
+        <button type="button" data-setting="surface" aria-keyshortcuts="F" title="Cycle grip profile (F)" disabled>Dry</button>
+      </div>
+      <div id="driveline">
+        <span>Clutch <b id="engagement">0%</b></span>
+        <span title="Torque transferred toward the left rear wheel">LSD <b id="transfer">0</b> Nm</span>
+      </div>
+    </main>
+    <section id="tyre-panel" aria-label="Suspension and tyre telemetry">
+      <header>
+        <h2>CHASSIS</h2>
+        <span>Pitch <b id="pitch">0.00°</b></span>
+        <span>Roll <b id="roll">0.00°</b></span>
+      </header>
+      <table>
+        <thead><tr>
+          <th>Bump</th><th>Load N</th><th title="Suspension travel from static ride height">Travel mm</th>
+          <th>Slip %</th><th>Angle °</th><th>Grip %</th>
+        </tr></thead>
+        <tbody>
+          <tr data-wheel="FL">
+            <th scope="row"><button type="button" data-bump="FL" aria-label="Bump front left wheel" disabled>FL</button></th>
+            <td data-field="load">—</td><td data-field="travel">—</td>
+            <td data-field="slip">—</td><td data-field="angle">—</td><td data-field="grip">—</td>
+          </tr>
+          <tr data-wheel="FR">
+            <th scope="row"><button type="button" data-bump="FR" aria-label="Bump front right wheel" disabled>FR</button></th>
+            <td data-field="load">—</td><td data-field="travel">—</td>
+            <td data-field="slip">—</td><td data-field="angle">—</td><td data-field="grip">—</td>
+          </tr>
+          <tr data-wheel="RL">
+            <th scope="row"><button type="button" data-bump="RL" aria-label="Bump rear left wheel" disabled>RL</button></th>
+            <td data-field="load">—</td><td data-field="travel">—</td>
+            <td data-field="slip">—</td><td data-field="angle">—</td><td data-field="grip">—</td>
+          </tr>
+          <tr data-wheel="RR">
+            <th scope="row"><button type="button" data-bump="RR" aria-label="Bump rear right wheel" disabled>RR</button></th>
+            <td data-field="load">—</td><td data-field="travel">—</td>
+            <td data-field="slip">—</td><td data-field="angle">—</td><td data-field="grip">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <section id="controls" aria-label="Driving controls">
+    <div class="steering">
+      <button data-control="left" aria-label="Steer left"></button>
+      <button data-control="right" aria-label="Steer right"></button>
+      <button data-control="clutch" aria-keyshortcuts="X" title="Hold to disengage (X)">CLUTCH</button>
+    </div>
+    <button data-reset class="reset">RESET</button>
+    <div class="pedals"><button data-control="brake">BRAKE</button><button data-control="throttle">GAS</button></div>
+  </section>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

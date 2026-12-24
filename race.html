@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>GT3 Racing • Phase 12</title>
+  <link rel="stylesheet" href="race.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+  <canvas id="world" aria-label="สนามแข่งสามมิติ"></canvas>
+  <div id="loading" role="status">กำลังโหลดสนามและรถ…</div>
+  <main id="garage" hidden>
+    <header>
+      <div><span class="flag"></span> GT3 <em>RACING</em></div>
+      <div class="actions">
+        <button id="listen" aria-pressed="false"><i class="wave" aria-hidden="true"></i><span>ลองเสียง</span></button>
+        <button id="options">ตั้งค่า</button>
+        <label class="tile" id="import">เปิดชุด GLB<input id="files" type="file" accept=".glb" multiple></label>
+      </div>
+    </header>
+    <div id="venue">
+      <h1 id="name"></h1><div id="details"></div>
+      <div id="trackSetup"><label for="trackChoice">สนาม</label>
+        <select id="trackChoice"><option value="albert">Albert Park · 5.278 กม.</option><option value="imported" hidden>Spa / สนามนำเข้า</option><option value="club">Club Circuit</option></select>
+      </div>
+      <div id="raceSetup"><label for="laps">จำนวนรอบ</label>
+        <select id="laps"><option value="1">1 รอบ</option><option value="3">3 รอบ</option><option value="5">5 รอบ</option></select>
+      </div>
+      <button id="stintSetup" aria-label="ตั้งค่ายาง น้ำมัน และสภาพสนาม"></button>
+      <div id="listening" hidden></div>
+    </div>
+    <div id="dock">
+      <div class="picker">
+        <button id="prev" aria-label="รถคันก่อนหน้า">‹</button>
+        <div><small id="counter"></small><b id="model"></b>
+          <button id="specs" aria-label="ดูสเปกรถ" aria-haspopup="dialog"></button></div>
+        <button id="next" aria-label="รถคันถัดไป">›</button>
+      </div>
+      <button id="start" class="go">เริ่มแข่ง <span class="arrow"></span></button>
+    </div>
+    <p id="hint">กดคันเร่งค้างเพื่อขับตามโค้ง ใช้ซ้าย–ขวาเปลี่ยนไลน์แซง</p>
+  </main>
+  <section id="hud" hidden>
+    <div id="timing" class="tile">
+      <div class="raceClock"><b id="rank"></b><span id="clock"></span></div>
+      <div id="lapLine"></div>
+      <div class="lapClock"><span>รอบนี้</span><b id="lapClock">—</b></div>
+      <div class="lapClock"><span>ดีที่สุด</span><b id="bestLap">—</b></div>
+      <div id="lastLap" hidden></div>
+    </div>
+    <nav>
+      <button id="assist" aria-pressed="true">ช่วยขับ</button>
+      <button id="view" aria-label="เปลี่ยนมุมกล้อง">กล้อง</button>
+      <button id="recover">คืนรถ</button>
+      <button id="pause" aria-label="หยุดชั่วคราว"><span class="bars"></span></button>
+    </nav>
+    <canvas id="map" width="300" height="320" aria-label="แผนที่สนาม"></canvas>
+    <aside id="stintHud" class="tile" aria-label="ข้อมูลยางและน้ำมัน">
+      <div class="stintFuel"><span id="stintWeather">แห้ง</span><b id="fuel">— L</b></div>
+      <progress id="fuelLevel" max="1" value="1" aria-label="น้ำมันคงเหลือ"></progress>
+      <div id="compoundLabel"></div>
+      <div id="tyreGrid">
+        <div id="tyreFL"><small>FL</small><b>—</b><span>—</span></div>
+        <div id="tyreFR"><small>FR</small><b>—</b><span>—</span></div>
+        <div id="tyreRL"><small>RL</small><b>—</b><span>—</span></div>
+        <div id="tyreRR"><small>RR</small><b>—</b><span>—</span></div>
+      </div>
+    </aside>
+    <div id="notice"></div><div id="cameraMode" hidden></div>
+    <output id="metrics" hidden></output>
+    <div id="speedo" class="tile">
+      <div><b id="speed">0</b> <small>KM/H</small> <strong id="gear">1</strong></div>
+      <div id="rpm"></div><div id="gripStatus">แอสฟัลต์</div><div id="rev"></div>
+    </div>
+    <div id="pedals">
+      <div><button data-drive="left" aria-label="ซ้าย">‹</button><button data-drive="right" aria-label="ขวา">›</button></div>
+      <div><button data-drive="brake">เบรก</button><button data-drive="gas">เร่ง</button></div>
+    </div>
+    <progress id="progress" max="1" value="0" aria-label="ระยะทาง"></progress>
+  </section>
+  <section id="overlay" hidden>
+    <div class="tile">
+      <small id="sessionType">GT3 / SPRINT</small>
+      <h2 id="result"></h2>
+      <p id="summary"></p>
+      <div id="raceResults" hidden>
+        <table aria-label="อันดับเมื่อจบการแข่งขัน"><thead><tr><th>อันดับ / รถ</th><th>รอบ</th><th>เวลารวม</th></tr></thead><tbody id="classification"></tbody></table>
+        <table class="lapHistory" aria-label="เวลาต่อรอบ"><thead><tr><th>รอบ</th><th>S1</th><th>S2</th><th>S3</th><th>เวลา</th></tr></thead><tbody id="lapHistory"></tbody></table>
+      </div>
+      <button class="go" id="resume">ขับต่อ</button>
+      <button id="retry">เริ่มใหม่</button>
+      <button id="exit">เลือกรถ</button>
+      <button id="tune">ตั้งค่า</button>
+    </div>
+  </section>
+  <dialog id="specSheet" aria-labelledby="specName">
+    <form method="dialog">
+      <div class="specHead"><small id="specEngine"></small><button type="button" id="solo">ลองขับเดี่ยว</button><button id="closeSpecs" autofocus>ปิด</button></div>
+      <h2 id="specName"></h2>
+      <div class="specNumbers">
+        <span>กำลังสูงสุด<b id="specPower"></b></span>
+        <span>แรงบิดสูงสุด<b id="specTorque"></b></span>
+        <span>น้ำหนักรวม<b id="specMass"></b></span>
+      </div>
+      <div class="plot">
+        <div class="legend"><span>กำลัง (kW)</span><span>แรงบิด (Nm)</span><span>เปลี่ยนเกียร์</span></div>
+        <svg viewBox="0 0 352 110" role="img" aria-label="กราฟกำลังและแรงบิดเมื่อเหยียบคันเร่งเต็มที่">
+          <g transform="translate(28 7)">
+            <path stroke="#455665" fill="none" d="M0 0h320M0 24h320M0 48h320M0 72h320M0 96h320"/>
+            <g fill="#adc1d2" font-size="10" text-anchor="end">
+              <text x="-5" y="4">800</text><text x="-5" y="52">400</text><text x="-5" y="99">0</text>
+            </g>
+            <g fill="none" stroke-width="2.5">
+              <path id="shiftMarker" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>
+              <path id="torqueLine" stroke="#6addff"/><path id="powerLine" stroke="#dcff40"/>
+            </g>
+          </g>
+        </svg>
+        <div class="axis"><span id="plotStart"></span>RPM<span id="plotEnd"></span></div>
+      </div>
+      <dl id="specData"></dl>
+      <div id="ratios" aria-label="อัตราทดเกียร์"></div>
+      <p>ค่าที่ใช้ในเกมรวมคนขับและน้ำมัน ตัวเลขสมรรถนะเป็นค่าจำลอง อาจต่างจากรถแข่งจริง</p>
+    </form>
+  </dialog>
+  <dialog id="panel" aria-labelledby="settingsTitle">
+    <form method="dialog">
+      <div class="bar"><small>GT3 &nbsp; / &nbsp; SETUP</small><button id="done">เสร็จ</button></div>
+      <h2 id="settingsTitle">ตั้งค่ารถ เสียง และภาพ</h2>
+      <div class="bar driving-aids"><label for="raceABS">ABS ป้องกันล้อล็อก</label><input type="checkbox" id="raceABS" checked><label for="raceTC">TC ควบคุมล้อหมุนฟรี</label><input type="checkbox" id="raceTC" checked></div>
+      <fieldset id="stintOptions">
+        <legend>การเตรียมรถก่อนออกแข่ง</legend>
+        <div class="bar"><label for="weather">พื้นสนาม</label><select id="weather"><option value="dry">แห้ง</option><option value="wet">เปียก</option></select></div>
+        <div class="bar"><label for="compound">ชนิดยาง</label><select id="compound"><option value="auto">ตามสภาพสนาม</option><option value="slick">สลิค</option><option value="wet">ยางฝน</option></select></div>
+        <div class="bar"><label for="fuelLoad">น้ำมันเริ่มต้น</label><select id="fuelLoad"><option value="auto">ตามระยะการแข่งขัน</option><option value="light">เบา • 12 ลิตร</option><option value="full">เต็มถัง</option></select></div>
+        <p id="stintHelp">เลือกก่อนเริ่มแข่ง • ไม่บังคับเข้าพิต</p>
+      </fieldset>
+      <div class="channels">
+        <label>เสียงรวม<input id="volume" type="range" min="0" max="100"><output></output></label>
+        <label>เครื่องยนต์<input id="engine" type="range" min="0" max="100"><output></output></label>
+        <label>คู่แข่ง<input id="rivals" type="range" min="0" max="100"><output></output></label>
+        <label>ยางและสนาม<input id="effects" type="range" min="0" max="100"><output></output></label>
+      </div>
+      <div class="bar"><label for="light">แสงสนาม</label>
+        <select id="light">
+          <option value="day">กลางวัน</option><option value="sunset">แสงเย็น</option>
+          <option value="overcast">เมฆครึ้ม</option>
+        </select></div>
+      <div class="bar"><label for="fpsLimit">จำกัด FPS</label><select id="fpsLimit"><option value="0">ไม่จำกัด</option><option value="30">30 FPS</option><option value="60">60 FPS</option></select></div>
+      <div class="bar"><label for="quality">กราฟิก</label>
+        <select id="quality">
+          <option value="auto">อัตโนมัติ</option><option value="low">ต่ำ • 60%</option>
+          <option value="medium">กลาง • 80%</option><option value="high">สูง • 100%</option>
+        </select></div>
+      <div class="bar"><label for="stats">แสดง FPS และภาระการเรนเดอร์</label><input type="checkbox" id="stats"></div>
+      <details><summary>ชุดเสียงบันทึกจริง (.gt3audio)</summary>
+        <p>โหลดชุดเสียง Flat-6 สำหรับ Porsche หรือ F1 V6 สำหรับ Formula (รถทดลอง 04) ทั้งสองชุดใช้ร่วมกันได้ กด “ลองเสียง” เพื่อฟังช่วงเร่งและลดเกียร์ F1 ใช้ช่วงเสียงจากรอบวิ่งจริง ไม่มีคลิปพิตหรือรอบเดินเบาแยก</p>
+        <input id="onboard" type="file" accept=".gt3audio">
+        <p id="bankStatus" role="status"></p>
+      </details>
+      <details><summary>นำเข้าเสียงเครื่องยนต์จริง (.wav)</summary>
+        <p>เลือกคลิปเสียงคงรอบ 0.5–10 วินาที สูงสุด 12 ไฟล์ ใช้ช่องซ้าย ไฟล์ละไม่เกิน 6 MB ชื่อไฟล์ระบุเครื่องและรอบต่อนาที เช่น v8-3000.wav, flat6-4500.wav หรือ hybrid-6000.wav</p>
+        <p>เกมผสมคลิปใกล้รอบที่ระบุไว้กับเสียงจำลอง เสียงที่เลือกจะอยู่ในหน่วยความจำจนกว่าจะโหลดหน้าใหม่</p>
+        <input id="wav" type="file" multiple accept=".wav,audio/wav">
+        <p id="sampleStatus" role="status"></p>
+      </details>
+      <footer id="audioStatus">เสียงเริ่มเมื่อกดลองเสียงหรือเริ่มแข่ง</footer>
+    </form>
+  </dialog>
+  <script type="module" src="src/race/main.js"></script>
+</body>
+</html>
+
+<!-- Albert Park centerline data: MIT license, copyright (c) 2019-2025 Tomislav Bacinger. Full notice is in src/race/albert-data.js. -->

@@ -1,0 +1,251 @@
+* { box-sizing: border-box }
+:root { --lime: #dcff40; --panel: #091521e8; --edge: max(16px, 3vw, env(safe-area-inset-left)); color-scheme: dark }
+body { margin: 0; color: white; background: #0a141d; font: 600 16px Arial, system-ui, sans-serif; user-select: none; touch-action: none; overflow: hidden }
+[hidden] { display: none !important }
+#world, main, section, #loading { position: fixed; inset: 0; width: 100%; height: 100dvh }
+button, label, .tile { border: 1px solid #ffffff38; border-radius: 9px; background: var(--panel); color: white }
+button, label { font: inherit; min-height: 42px; min-width: 44px; padding: 7px 14px; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent }
+button:active, button.pressed { transform: scale(.96); border-color: white; filter: brightness(1.4) }
+button:focus-visible, label:focus-within { outline: 3px solid var(--lime) }
+main { background: linear-gradient(180deg, #031021bb, transparent 34%, transparent 61%, #030b15ec); padding: 0 var(--edge); text-shadow: 0 2px 12px #0009 }
+header, #dock, .picker, nav, #pedals, #pedals div { display: flex; align-items: center; gap: 8px }
+header, #dock, #pedals { justify-content: space-between }
+header { padding-top: max(16px, env(safe-area-inset-top)); font-size: clamp(18px, 2.8vw, 30px); font-style: italic; font-weight: 1000; letter-spacing: -1px }
+em, small, #rank { color: var(--lime) }
+.flag { display: inline-block; width: .88em; height: .7em; transform: skew(-18deg); background: repeating-linear-gradient(90deg, var(--lime) 0 23%, transparent 23% 34%) }
+#import { position: relative; overflow: hidden; font-size: 14px; font-style: normal; letter-spacing: 0; font-weight: 600 }
+#files { opacity: 0; position: absolute; inset: 0; width: 100%; cursor: pointer }
+#venue { margin-top: 5dvh; width: fit-content }
+small { font-weight: 800; letter-spacing: .12em; font-size: .75rem }
+h1, h2 { font-weight: 900; font-style: italic; margin: .1em 0; font-size: clamp(29px, 4vw, 58px); letter-spacing: -.045em }
+#details { font-size: 15px; font-weight: 600 }
+#dock, #hint { position: absolute; left: var(--edge); right: var(--edge); bottom: max(52px, 8dvh) }
+#hint { bottom: max(14px, env(safe-area-inset-bottom)); margin: 0; font-size: 14px }
+.picker { gap: 18px }
+.picker div { min-width: 240px }
+.picker b { display: block; font-size: clamp(20px, 2.5vw, 30px); font-style: italic }
+.picker button, [data-drive="left"], [data-drive="right"] { font: 500 36px/1 Arial; width: 50px }
+.go, [data-drive="gas"], #assist[aria-pressed="true"] { background: var(--lime); color: #0b1b1e; border-color: transparent }
+.go { font-size: 20px; min-height: 55px; padding: 8px 32px; font-weight: 800 }
+#loading, #overlay { display: grid; place-items: center; background: #040d1ad9; z-index: 3; text-align: center; padding: 12px }
+#overlay .tile { padding: clamp(18px, 4vw, 48px) }
+#overlay button { font-size: 16px; min-height: 48px; padding: 9px 16px }
+#overlay p { max-width: 32em; line-height: 1.6 }
+#hud { font-variant-numeric: tabular-nums; background: linear-gradient(#07162870, transparent 20%, transparent 70%, #03122485) }
+#timing, nav { position: absolute; top: max(12px, env(safe-area-inset-top)); right: var(--edge) }
+#timing { left: var(--edge); right: auto; padding: 10px 14px; line-height: 22px }
+#clock { margin-left: 1em }
+#map { position: absolute; left: var(--edge); top: 75px; width: clamp(84px, 17vmin, 165px); filter: drop-shadow(0 1px 3px #000) }
+#pedals { position: absolute; left: var(--edge); right: var(--edge); bottom: max(24px, env(safe-area-inset-bottom)) }
+#pedals button { width: clamp(55px, 10vw, 98px); height: clamp(56px, 13vh, 94px); border-radius: 16px }
+[data-drive="brake"] { background: #cf3231e8 }
+#speedo, #notice { position: absolute; left: 50%; transform: translateX(-50%) }
+#speedo { bottom: 24px; padding: 8px 14px; overflow: hidden; min-width: 148px; text-align: center }
+#speed { font: italic 900 38px/1.1 Arial }
+#gear { margin-left: 5px; font-size: 22px; color: var(--lime) }
+#rev { margin-top: 4px; height: 4px; background: var(--lime); transform-origin: left }
+#notice { top: 26%; text-align: center; font-weight: 900; color: white; font-size: 28px; text-shadow: 0 2px 8px #000 }
+progress { position: absolute; bottom: 0; width: 100%; height: 6px; accent-color: var(--lime) }
+@media (max-width: 640px) {
+  #dock { flex-direction: column; bottom: 64px; gap: 16px }
+  #hint { font-size: 12px; text-align: center }
+  .picker { width: 100%; justify-content: space-between; gap: 4px }
+  .picker div { min-width: 0; text-align: center }
+  .go { width: 100% }
+  #overlay .go { margin-bottom: 8px }
+  #speedo { bottom: 130px }
+  #timing { padding: 4px 8px; font-size: 13px; line-height: 17px }
+  #clock { display: block; margin: 0 }
+  nav { gap: 4px }
+  nav button { min-width: 36px; padding: 5px 9px; font-size: 13px }
+}
+@media (max-height: 520px) {
+  header { padding-top: 8px; font-size: 18px }
+  #venue { margin-top: 3px }
+  h1 { font-size: 23px }
+  #venue small, #hint { display: none }
+  #dock { bottom: 12px; flex-direction: row; gap: 8px }
+  .picker { width: auto; gap: 6px }
+  .picker div { min-width: 0 }
+  .picker b { font-size: 17px }
+  .picker button { width: 42px; padding: 2px 8px }
+  .go { min-height: 44px; font-size: 16px; padding: 6px 14px; width: auto }
+  #speedo { bottom: 24px; min-width: 96px; padding: 6px 8px }
+  #speed { font-size: 25px }
+  #speedo small { font-size: 10px }
+  #map { top: 64px; width: 76px }
+  #pedals button { width: clamp(40px, 10vw, 82px); padding: 4px; min-width: 40px }
+}
+@media (max-width: 380px) and (max-height: 520px) {
+  #dock { flex-direction: column; gap: 4px }
+  #speedo { bottom: 90px }
+}
+.arrow { display: inline-block; width: 0; height: 0; border: 7px solid transparent; border-left: 10px solid currentColor; margin-left: 12px }
+.bars { display: inline-block; width: 10px; height: 13px; border-inline: 3px solid currentColor; vertical-align: middle }
+#venue { text-shadow: 0 2px 7px #06101e, 0 0 18px #071730 }
+@media (max-width: 355px) {
+  .picker b { font-size: 16px }
+  nav button { padding: 4px 6px; min-width: 34px; font-size: 12px }
+}
+
+.actions, #listen, .bar { display: flex; align-items: center; gap: 8px }
+.actions { font: 600 14px Arial, system-ui, sans-serif; letter-spacing: 0; text-shadow: none }
+#listen[aria-pressed="true"] { color: var(--lime); border-color: var(--lime) }
+.wave { height: 16px; width: 17px; background: currentColor; clip-path: polygon(0 35%,12% 35%,12% 65%,0 65%,0 35%,25% 35%,25% 10%,37% 10%,37% 90%,25% 90%,25% 35%,50% 35%,50% 0,62% 0,62% 100%,50% 100%,50% 35%,75% 35%,75% 20%,87% 20%,87% 80%,75% 80%,75% 35%) }
+#listening, #metrics { background: #081520db; color: var(--lime); font: bold 12px/1.55 monospace; padding: 5px 9px; border-radius: 6px; width: fit-content; white-space: pre-line }
+#listening { margin-top: 8px }
+#metrics { position: absolute; top: 68px; right: var(--edge); text-align: right; font-size: 11px; pointer-events: none }
+#panel { background: #0a1521; color: #f5f7fa; padding: 0; border: 1px solid #455566; border-radius: 18px; width: min(94vw, 486px); max-height: 92dvh; touch-action: pan-y; overscroll-behavior: contain }
+#panel::backdrop { background: #02090dde }
+#panel form { padding: 0 22px 20px }
+#panel h2 { margin: 0 0 12px; font-size: 26px; font-style: normal }
+#panel label { padding: 0; min-height: auto; border: none; background: none; font-size: 14px; touch-action: pan-y }
+#panel .bar, .channels label { min-height: 54px; justify-content: space-between }
+#panel .bar:first-child { position: sticky; top: 0; background: #0a1521; z-index: 2; padding: 12px 0 }
+#done { min-height: 36px; font-size: 14px; color: #091521; background: var(--lime) }
+.channels { margin-bottom: 10px; border-block: 1px solid #344353 }
+.channels label { display: grid; grid-template-columns: 98px 1fr 34px; gap: 6px; align-items: center }
+#panel input { accent-color: var(--lime); max-width: 100%; min-width: 0 }
+#panel input[type="range"] { width: 100%; height: 32px; touch-action: none }
+#panel output { text-align: right; font: 600 13px monospace; color: var(--lime) }
+#panel select { padding: 10px; border: 1px solid #334454; background: #142736; border-radius: 8px; font: inherit }
+#stats { width: 21px; height: 21px }
+#panel details { border-top: 1px solid #344353; padding: 14px 0; font-size: 14px; line-height: 1.55 }
+#panel summary { cursor: pointer }
+#panel p, #panel footer { color: #b7c4cf; font-weight: 400; font-size: 13px }
+@media (max-width: 640px) {
+  .actions { gap: 4px }
+  .actions button, .actions #import { padding: 5px 9px; font-size: 13px; min-height: 38px; display: flex; align-items: center }
+  #overlay button { margin-bottom: 5px; padding: 5px 10px; font-size: 14px }
+}
+@media (max-width: 470px) {
+  header:has(#import:not([hidden])) { flex-wrap: wrap }
+  #venue { margin-top: 2dvh }
+  .actions #import { max-width: 110px }
+  #metrics { font-size: 10px }
+}
+@media (max-width: 380px) {
+  .wave { display: none }
+  .channels label { grid-template-columns: 85px 1fr 30px }
+}
+
+#specs { display: block; width: auto; color: #ecf4fc; background: #0b1824d9; font: 600 clamp(12px, 1.45vw, 15px)/1.3 Arial, system-ui, sans-serif; border: 1px solid #ffffff38; margin-top: 5px; min-height: 32px; padding: 4px 9px; border-radius: 6px; font-variant-numeric: tabular-nums }
+#specs::after { content: '  ›'; color: var(--lime); margin-left: 5px; font-weight: 900 }
+#specs:hover { border-color: var(--lime) }
+#rpm { color: #d1dfec; letter-spacing: .08em; font: bold 12px/1.3 monospace }
+.shift #rpm, .shift #gear { color: #ff8666 }
+.shift #rev { background: #ff704d }
+#specSheet { width: min(94vw, 486px); max-height: 92dvh; background: #0a1620; color: #f5f7fb; border: 1px solid #405466; border-radius: 17px; padding: 0 19px; touch-action: pan-y; overscroll-behavior: contain; font-size: 14px; font-variant-numeric: tabular-nums }
+#specSheet::backdrop { background: #020810cf }
+.specHead, .axis, .legend { display: flex; align-items: center; justify-content: space-between }
+.specHead { position: sticky; top: 0; padding: 12px 0; background: #0a1620 }
+.specHead button { color: #092033; background: var(--lime); min-height: 36px; padding: 4px 16px }
+#closeSpecs { background: #162738; color: white; padding-inline: 12px }
+#specEngine { margin-right: auto; letter-spacing: .05em }
+#solo { margin-inline: 5px; padding-inline: 10px }
+#specName { margin: 0 0 12px; font-size: clamp(21px, 5vw, 28px) }
+.specNumbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font-size: 12px; color: #becedd }
+.specNumbers b { display: block; font-size: clamp(15px, 4.3vw, 21px); color: white }
+.plot { background: #111f2c; border-radius: 9px; padding: 10px; margin: 12px 0 }
+.plot svg { display: block; width: 100%; margin: 4px 0 0 }
+.legend, .axis { font-size: 12px }
+.legend span:first-child { color: var(--lime) }
+.legend span:nth-child(2) { color: #6addff }
+.axis { margin-left: 8%; font: 11px monospace; color: #b0c6d7 }
+#specData { display: grid; grid-template-columns: auto auto; line-height: 1.8; margin: 12px 0 }
+#specData dt, #specData dd { border-bottom: 1px solid #ffffff19 }
+#specData dt { color: #becedd; font-weight: 400 }
+#specData dd { text-align: right; margin: 0 }
+#ratios { display: flex; justify-content: space-between; text-align: center; font-size: clamp(10px, 2.8vw, 13px) }
+#ratios b { display: block; color: var(--lime); line-height: 1.8 }
+#specSheet p { font-weight: 400; color: #b0c6d7; font-size: 12px }
+@media (max-width: 640px) {
+  #specs { margin: 4px auto 0; padding: 5px; font-size: 11px }
+  .picker button:not(#specs) { flex-shrink: 0 }
+}
+@media (max-width: 380px) {
+  .picker button:not(#specs) { min-width: 36px; width: 36px; padding: 3px }
+  #specs { font-size: 10px }
+  #specSheet { padding: 0 12px }
+  .legend { font-size: 11px }
+}
+
+#raceSetup { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+#raceSetup label { padding: 0; min-height: 0; min-width: 0; background: none; border: none; font-size: 13px }
+#laps { border: 1px solid #ffffff60; border-radius: 7px; padding: 6px 12px; background: var(--panel); color: white; font: 700 14px Arial, system-ui, sans-serif; cursor: pointer; min-height: 38px }
+#timing { min-width: 148px; padding: 7px 10px; font-size: 13px; line-height: 1.45 }
+.raceClock, .lapClock { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#clock { margin: 0 }
+#lapLine { border-top: 1px solid #ffffff28; padding-top: 4px; margin-top: 4px; color: #dbe7f4; font-size: 12px }
+.lapClock { font-size: 12px; color: #a6bcce }
+.lapClock b { color: white }
+#bestLap { color: var(--lime) }
+#lastLap { font-size: 11px; color: #b6c6d5 }
+#map { top: max(152px, calc(env(safe-area-inset-top) + 150px)) }
+#overlay .tile { max-height: 95dvh; width: min(96vw, 620px); overflow: auto; touch-action: pan-y; }
+#overlay .tile:has(#raceResults:not([hidden])) { padding: clamp(12px, 2vw, 24px); }
+#overlay:has(#raceResults:not([hidden])) h2 { font-size: clamp(24px, 5vw, 42px) }
+#overlay:has(#raceResults:not([hidden])) p { font-size: 13px }
+#raceResults { display: grid; gap: 12px; text-align: left; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+#raceResults table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 2.4vw, 13px); }
+#raceResults th { text-align: left; color: #b8c6d2; font-weight: 600; white-space: nowrap }
+#raceResults td, #raceResults th { padding: 6px 4px; border-bottom: 1px solid #ffffff22; }
+#classification td:first-child { width: 56% }
+#classification td:not(:first-child) { white-space: nowrap; }
+#raceResults .highlighted { color: var(--lime); background: #dcff4012; }
+@media (max-width: 640px) and (min-height: 521px) {
+  nav { left: var(--edge); justify-content: flex-end; top: max(10px, env(safe-area-inset-top)); }
+  #timing { top: max(62px, calc(env(safe-area-inset-top) + 50px)); }
+  #map { top: max(198px, calc(env(safe-area-inset-top) + 195px)); }
+}
+@media (max-height: 520px) {
+  #raceSetup { margin-top: 4px }
+  #laps { min-height: 34px; padding: 4px 8px }
+  #timing { padding: 4px 7px; min-width: 126px; font-size: 11px; line-height: 1.3 }
+  #lapLine, .lapClock { font-size: 10px }
+  #map { top: 124px; width: 66px }
+}
+@media (max-width: 440px) and (max-height: 520px) {
+  nav { left: var(--edge); justify-content: flex-end; }
+  #timing { top: 62px; }
+  #map { top: 168px; width: 53px }
+}
+#trackSetup { display:flex;align-items:center;gap:8px;margin:8px 0 0; }
+#trackSetup label { padding:0;min-width:0;min-height:0;background:none;border:none;font-size:13px }
+#trackChoice { background:var(--panel);color:white;border:1px solid #ffffff60;border-radius:7px;padding:7px 8px;font:700 13px Arial,system-ui,sans-serif;min-height:34px;max-width:min(67vw,270px); }
+#cameraMode {position:absolute;top:20%;left:50%;transform:translateX(-50%);background:#081721d9;padding:8px 14px;border-radius:8px;white-space:nowrap;font-size:14px;color:#ecff96;pointer-events:none;}
+#gripStatus { color:#a9d9f1;font-size:10px;line-height:1.35;max-width:165px; }
+#panel .driving-aids { display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin-bottom:10px; }
+#panel .driving-aids input { width:20px;height:20px; }
+#stintSetup {margin-top:7px;min-height:32px;padding:5px 10px;font-size:12px;color:#d8e9f2;background:#071624b5;border-color:#ffffff55;max-width:100%}
+#stintHud {position:absolute;top:max(62px,calc(env(safe-area-inset-top) + 52px));right:var(--edge);width:138px;padding:8px 9px;font-size:11px;pointer-events:none;line-height:1.25}
+.stintFuel {display:flex;align-items:baseline;justify-content:space-between;gap:5px;color:#d4e4ee}
+.stintFuel b {color:#f4ffdb;font-size:14px;white-space:nowrap}
+.stintFuel .lowFuel {color:#ff825b}
+#fuelLevel {position:static;width:100%;height:4px;accent-color:var(--lime);display:block;margin:4px 0}
+#compoundLabel {font-size:10px;color:#b9d0dd;margin:5px 0}
+#tyreGrid {display:grid;grid-template-columns:1fr 1fr;gap:3px}
+#tyreGrid div {display:grid;grid-template-columns:auto auto;gap:1px 3px;background:#bed4e414;border-left:2px solid #b5ed71;padding:3px 4px;border-radius:3px}
+#tyreGrid div[data-heat="cold"] {border-color:#6addff}
+#tyreGrid div[data-heat="hot"] {border-color:#ff8752}
+#tyreGrid small {font-size:9px;color:#a9c4d7}
+#tyreGrid b {text-align:right;font-size:11px}
+#tyreGrid span {grid-column:1/-1;text-align:right;font-size:10px;color:#c5d8e3}
+#metrics {top:218px}
+#stintOptions {border:1px solid #405467;border-radius:8px;padding:0 10px 5px;margin:8px 0 10px;min-width:0}
+#stintOptions legend {font-size:13px;color:#c4deea;padding:0 5px}
+#stintOptions .bar {min-height:44px;gap:8px}
+#stintOptions select {max-width:60%;padding:6px}
+#stintOptions:disabled {opacity:.65}
+#stintHelp {margin:6px 0}
+@media (max-width:640px) {
+ #stintHud {width:125px;padding:6px}
+ #tyreGrid div {padding:2px 3px}
+ #metrics {top:204px}
+}
+@media (max-height:520px) {
+ #stintHud {width:120px;padding:5px;top:55px}
+ #stintSetup {margin-top:4px;min-height:26px;padding:3px 7px;font-size:11px}
+ #tyreGrid div {padding:2px 3px}
+ #metrics {top:184px}
+}

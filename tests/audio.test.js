@@ -113,7 +113,13 @@ test('adaptive scale has hysteresis, bounded range and respects fixed settings',
   for (let i = 0; i < 12; i++) windowAt(.05);
   assert.equal(windowAt(.05).scale, .55);
   for (let i = 0; i < 60; i++) windowAt(1 / 60);
-  assert.equal(windowAt(1 / 60).scale, 1);
+  // Mobile auto quality must recover only to its configured medium ceiling.
+  assert.equal(windowAt(1 / 60).scale, .8);
+  const desktop = createMonitor(false);
+  desktop.configure('auto');
+  let desktopSample;
+  for (let i = 0; i < 300; i++) desktopSample = desktop.sample(1 / 60, true) || desktopSample;
+  assert.equal(desktopSample.scale, 1);
   m.configure('medium');
   for (let i = 0; i < 6; i++) assert.equal(windowAt(.1, false).scale, .8);
 });

@@ -330,8 +330,20 @@ try {
   await race.locator('#recover').tap();
   await race.waitForFunction(() => document.querySelector('#speed').textContent === '0');
   assert.equal(await race.locator('#rpm').innerText(), '1600 RPM');
-  await race.locator('#pause').tap();
-  await race.locator('#resume').tap();
+  for (const limit of ['30', '60']) {
+    await race.locator('#pause').tap();
+    await race.locator('#tune').tap();
+    await race.locator('#fpsLimit').selectOption(limit);
+    await race.locator('#done').tap();
+    assert.equal(await race.evaluate(() => {
+      document.querySelector('#resume').click();
+      return document.querySelector('#metrics').textContent;
+    }), '', 'stale frame metrics should disappear on resume');
+    await race.waitForFunction(() => document.querySelector('#metrics').textContent.includes('FPS'));
+    assert.equal(await race.locator('#fpsLimit').inputValue(), limit);
+    assert.equal(await race.evaluate(() => JSON.parse(localStorage.getItem('gt3-6')).fpsLimit), Number(limit));
+  }
+  console.log('PASS paused 30/60 FPS changes persist and resume with fresh metrics');
   await race.setViewportSize({ width: 390, height: 844 });
   await race.locator('#pause').tap();
   await race.locator('#exit').tap();

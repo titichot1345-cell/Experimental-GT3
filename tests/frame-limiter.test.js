@@ -57,3 +57,22 @@ test('switching from unlimited to capped FPS clears prior slowdown evidence with
   assert.equal(first.resize, false);
   assert.ok(windowAt20(30).scale < first.scale);
 });
+
+test('resume at the same cap discards the partial FPS window and slow streak', () => {
+  const monitor = createMonitor(true);
+  monitor.configure('auto', 120);
+  // One full slow window and part of another before the driver pauses.
+  for (let i = 0; i < 29; i++) monitor.sample(.05, true, 30);
+  monitor.resetSamples();
+  for (let i = 0; i < 14; i++) assert.equal(monitor.sample(.05, true, 30), null);
+  const first = monitor.sample(.05, true, 30);
+  assert.equal(first.loadTime, 120);
+  assert.equal(first.resize, false);
+  for (let i = 0; i < 14; i++) monitor.sample(.05, true, 30);
+  const second = monitor.sample(.05, true, 30);
+  assert.ok(second.scale < first.scale);
+  monitor.resetSamples();
+  let sample;
+  for (let i = 0; i < 23; i++) sample = monitor.sample(1/30, true, 30) || sample;
+  assert.equal(sample.scale, second.scale);
+});

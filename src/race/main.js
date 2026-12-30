@@ -238,6 +238,7 @@ function start(single) {
   el('garage').hidden = el('overlay').hidden = true;
   el('hud').hidden = false;
   limiter.reset();
+  el('metrics').textContent = '';
   countdown = 3;
   accumulator = 0;
   last = performance.now();
@@ -263,6 +264,8 @@ function pause(finish = false) {
 function resume() {
   if (mode !== 'paused') return;
   limiter.reset();
+  monitor.resetSamples();
+  el('metrics').textContent = '';
   last = performance.now();
   mode = 'driving';
   sound.update(soundFrame(race, pack, models, options.mix, cameraMode===1||cameraMode===4));

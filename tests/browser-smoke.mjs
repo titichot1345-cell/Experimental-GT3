@@ -330,8 +330,17 @@ try {
   await race.locator('#recover').tap();
   await race.waitForFunction(() => document.querySelector('#speed').textContent === '0');
   assert.equal(await race.locator('#rpm').innerText(), '1600 RPM');
+  const gasButton = race.locator('[data-drive="gas"]');
+  const pedalDown = () => gasButton.evaluate(button => button.classList.contains('pressed'));
   for (const limit of ['30', '60']) {
+    await race.keyboard.down('w');
+    assert.equal(await pedalDown(), true);
     await race.locator('#pause').tap();
+    await race.keyboard.down('w');
+    assert.equal(await pedalDown(), false, 'holding W cannot arm throttle during pause');
+    await race.keyboard.down('a');
+    assert.equal(await race.locator('[data-drive="left"].pressed').count(), 0);
+    await race.keyboard.up('a');
     await race.locator('#tune').tap();
     await race.locator('#fpsLimit').selectOption(limit);
     await race.locator('#done').tap();
@@ -339,11 +348,19 @@ try {
       document.querySelector('#resume').click();
       return document.querySelector('#metrics').textContent;
     }), '', 'stale frame metrics should disappear on resume');
+    await race.keyboard.down('w');
+    assert.equal(await pedalDown(), false, 'resume requires a fresh press');
+    await race.keyboard.up('w');
     await race.waitForFunction(() => document.querySelector('#metrics').textContent.includes('FPS'));
     assert.equal(await race.locator('#fpsLimit').inputValue(), limit);
     assert.equal(await race.evaluate(() => JSON.parse(localStorage.getItem('gt3-6')).fpsLimit), Number(limit));
   }
   console.log('PASS paused 30/60 FPS changes persist and resume with fresh metrics');
+  await race.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH', ctrlKey: true }));
+  });
+  assert.equal(await race.locator('#assist').getAttribute('aria-pressed'), 'false');
+  console.log('PASS pause and tune reject held gas, overlay steering and modified shortcuts');
   await race.setViewportSize({ width: 390, height: 844 });
   await race.locator('#pause').tap();
   await race.locator('#exit').tap();

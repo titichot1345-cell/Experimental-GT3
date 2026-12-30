@@ -103,3 +103,68 @@ test('a long stall skips missed deadlines, then unlimited mode renders every fra
   assert.equal(limiter.sample(1004, 30), 0);
   assert.equal(limiter.sample(1005, 30), null);
 });
+
+test('59.94 Hz at 60 FPS keeps every refresh across accumulated drift and jitter', () => {
+  const limiter = createFrameLimiter();
+  const interval = 1001 / 60;
+  let count = 0;
+  for (let i = 0; i < 3596; i++) {
+    const now = i * interval + 1.1 * Math.sin(2 * Math.PI * i / 7);
+    if (limiter.sample(now, 60) !== null) count++;
+  }
+  assert.equal(count, 3596);
+});
+
+test('144 Hz cap switches keep fractional cadence without carrying elapsed time', () => {
+  const limiter = createFrameLimiter();
+  let tick = 0;
+  for (const limit of [60, 30, 0, 30, 60]) {
+    const gaps = [];
+    for (let i = 0; i < 1440; i++, tick++) {
+      const elapsed = limiter.sample(tick * 1000 / 144, limit);
+      if (!i) assert.equal(elapsed, 0);
+      else if (elapsed !== null) gaps.push(Math.round(elapsed * 144));
+    }
+    assert.equal(1 + gaps.length, 10 * (limit || 144));
+    const period = 144 / (limit || 144);
+    assert.equal(Math.min(...gaps), Math.floor(period));
+    assert.equal(Math.max(...gaps), Math.ceil(period));
+  }
+});
+
+test('a late draw near the next deadline does not cause a catch-up burst', () => {
+  const limiter = createFrameLimiter();
+  limiter.sample(0, 60);
+  assert.equal(limiter.sample(32, 60), .032);
+  assert.equal(limiter.sample(33, 60), null);
+  limiter.reset();
+  limiter.sample(0, 60);
+  assert.equal(limiter.sample(999, 60), .999);
+  assert.equal(limiter.sample(1000, 60), null);
+  assert.equal(limiter.sample(1003, 60), null);
+  assert.equal(limiter.sample(1016, 60), .017);
+});
+
+for (const [hz, cap] of [[60, 30], [120, 60], [120, 30]]) {
+  test(hz + '/1.001 Hz keeps evenly spaced refreshes at ' + cap + ' FPS', () => {
+    const limiter = createFrameLimiter();
+    const stride = hz / cap;
+    for (let i = 0; i < hz * 60; i++) {
+      const now = i * 1001 / hz + 1.1 * Math.sin(2 * Math.PI * i / 7);
+      const drawn = limiter.sample(now, cap) !== null;
+      assert.equal(drawn, i % stride === 0, 'refresh ' + i);
+    }
+  });
+}
+
+test('a display just above 60 Hz does not keep moving the cap forward', () => {
+  for (const hz of [60.06, 61, 62, 65]) {
+    const limiter = createFrameLimiter();
+    let count = 0;
+    for (let i = 0; i < Math.round(hz * 60); i++) {
+      const now = i * 1000 / hz + 1.1 * Math.sin(2 * Math.PI * i / 7);
+      if (limiter.sample(now, 60) !== null) count++;
+    }
+    assert.ok(Math.abs(count - 3600) <= 1, hz + ' Hz produced ' + count + ' frames');
+  }
+});

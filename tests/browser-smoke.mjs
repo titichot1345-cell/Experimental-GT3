@@ -332,7 +332,7 @@ try {
   assert.equal(await race.locator('#rpm').innerText(), '1600 RPM');
   const gasButton = race.locator('[data-drive="gas"]');
   const pedalDown = () => gasButton.evaluate(button => button.classList.contains('pressed'));
-  for (const limit of ['30', '60']) {
+  for (const limit of ['30', '60', '0']) {
     await race.keyboard.down('w');
     assert.equal(await pedalDown(), true);
     await race.locator('#pause').tap();
@@ -343,6 +343,7 @@ try {
     await race.keyboard.up('a');
     await race.locator('#tune').tap();
     await race.locator('#fpsLimit').selectOption(limit);
+    if (limit === '0') await race.locator('#quality').selectOption('auto');
     await race.locator('#done').tap();
     assert.equal(await race.evaluate(() => {
       document.querySelector('#resume').click();
@@ -356,6 +357,13 @@ try {
     assert.equal(await race.evaluate(() => JSON.parse(localStorage.getItem('gt3-6')).fpsLimit), Number(limit));
   }
   console.log('PASS paused 30/60 FPS changes persist and resume with fresh metrics');
+  assert.equal(await race.evaluate(() => JSON.parse(localStorage.getItem('gt3-6')).quality), 'auto');
+  assert.equal(await race.evaluate(() => {
+    const canvas = document.querySelector('#world');
+    const metrics = document.querySelector('#metrics').textContent;
+    return canvas.width > 0 && canvas.height > 0 && metrics.includes(canvas.width + '×' + canvas.height);
+  }), true);
+  console.log('PASS uncapped auto quality reports the active drawing buffer after resuming');
   await race.evaluate(() => {
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH', ctrlKey: true }));
   });

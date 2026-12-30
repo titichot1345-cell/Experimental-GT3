@@ -76,3 +76,30 @@ test('resume at the same cap discards the partial FPS window and slow streak', (
   for (let i = 0; i < 23; i++) sample = monitor.sample(1/30, true, 30) || sample;
   assert.equal(sample.scale, second.scale);
 });
+
+for (const [hz, limit] of [[30, 30], [60, 60], [60, 30], [120, 60], [120, 30]]) {
+  test('small time jitter preserves the ' + hz + ' Hz / ' + limit + ' FPS cadence', () => {
+    const limiter = createFrameLimiter();
+    let rendered = 0;
+    for (let i = 0; i < 10 * hz; i++) {
+      // The initial timestamp may start on the late side of the jitter.
+      const now = i * 1000 / hz + 1.1 * Math.cos(2 * Math.PI * i / 7);
+      const elapsed = limiter.sample(now, limit);
+      if (elapsed === null) continue;
+      if (rendered) assert.ok(Math.abs(elapsed * 1000 - 1000 / limit) <= 2.21);
+      rendered++;
+    }
+    assert.equal(rendered, 10 * limit);
+  });
+}
+
+test('a long stall skips missed deadlines, then unlimited mode renders every frame', () => {
+  const limiter = createFrameLimiter();
+  assert.equal(limiter.sample(0, 60), 0);
+  assert.equal(limiter.sample(1000, 60), 1);
+  assert.equal(limiter.sample(1001, 60), null);
+  assert.equal(limiter.sample(1002, 0), 0);
+  assert.equal(limiter.sample(1003, 0), 0.001);
+  assert.equal(limiter.sample(1004, 30), 0);
+  assert.equal(limiter.sample(1005, 30), null);
+});

@@ -45,6 +45,9 @@ export function createMonitor(mobile) {
 }
 
 export function createFrameLimiter() {
+  // A frame and the first timestamp can jitter in opposite directions.
+  // Keep deadlines on the original grid so early draws cannot accumulate.
+  const toleranceMs = 2.25;
   let next = null, previous = null, active = null;
   function reset() { next = previous = active = null; }
   function sample(now, limit) {
@@ -52,12 +55,12 @@ export function createFrameLimiter() {
       active = limit; previous = now; next = now + 1000 / (limit || 60);
       return 0;
     }
-    if (limit && now + .5 < next) return null;
+    if (limit && now + toleranceMs < next) return null;
     const elapsed = (now - previous) / 1000;
     previous = now;
     if (limit) {
       const interval = 1000 / limit;
-      next += Math.max(1, Math.floor((now + .5 - next) / interval) + 1) * interval;
+      next += Math.max(1, Math.floor((now + toleranceMs - next) / interval) + 1) * interval;
     }
     return elapsed;
   }

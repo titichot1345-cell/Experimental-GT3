@@ -13,7 +13,6 @@ import { settings } from './settings.js';
 import { controls } from './controls.js';
 
 const el = id => document.getElementById(id);
-const input = controls();
 let embedded = window.GT3_MODELS, dirty = true;
 function fmt(seconds) {
   const ticks = Math.round(seconds * 100);
@@ -24,6 +23,7 @@ const titles = { 'Porsche-2024': 'Porsche 992 GT3 R • 2024', 'AMG-GT3': 'Merce
 let pack, models, race, view, paintMap, selected = 0, assist = true, cameraMode = 0, sourceFiles, currentCircuit = 'club';
 let cameraNoticeUntil=0;
 let mode = 'loading', countdown = 0, last = 0, accumulator = 0;
+const input = controls(() => mode === 'driving');
 
 const sound = createSound(text => { el('audioStatus').textContent = text; });
 const hasRecording = () => sound.hasBank(profile(models[0].title));
@@ -238,6 +238,7 @@ function start(single) {
   el('garage').hidden = el('overlay').hidden = true;
   el('hud').hidden = false;
   limiter.reset();
+  el('metrics').textContent = '';
   countdown = 3;
   accumulator = 0;
   last = performance.now();
@@ -263,6 +264,8 @@ function pause(finish = false) {
 function resume() {
   if (mode !== 'paused') return;
   limiter.reset();
+  monitor.resetSamples();
+  el('metrics').textContent = '';
   last = performance.now();
   mode = 'driving';
   sound.update(soundFrame(race, pack, models, options.mix, cameraMode===1||cameraMode===4));
@@ -403,7 +406,8 @@ el('assist').onclick = () => {
   el('assist').setAttribute('aria-pressed', String(assist));
 };
 addEventListener('keydown', e => {
-  if (e.repeat || el('panel').open || el('specSheet').open) return;
+  if (e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (el('panel').open || el('specSheet').open) return;
   if (e.code === 'Escape') return mode === 'paused' ? resume() : pause();
   if (mode !== 'driving') return;
   const button = { KeyC: 'view', KeyR: 'recover', KeyH: 'assist' }[e.code];

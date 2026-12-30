@@ -23,3 +23,37 @@ test('30 FPS cap does not trigger false auto downscale', () => {
   for(let i=0;i<100;i++) sample=m.sample(1/30,true,30)||sample;
   assert.equal(sample.scale,.8);
 });
+
+test('changing the FPS cap starts a clean measurement window', () => {
+  const monitor = createMonitor(true);
+  monitor.configure('auto', 250);
+  for (let i = 0; i < 21; i++) assert.equal(monitor.sample(1/30, true, 30), null);
+  let result;
+  for (let i = 0; i < 46; i++) {
+    const sample = monitor.sample(1/60, true, 60);
+    if (sample) {
+      assert.ok(i >= 44);
+      result = sample;
+    }
+  }
+  assert.ok(Math.abs(result.fps - 60) < .01);
+  assert.equal(result.loadTime, 250);
+});
+
+test('switching from unlimited to capped FPS clears prior slowdown evidence without resetting scale', () => {
+  const monitor = createMonitor(true);
+  monitor.configure('auto');
+  function windowAt20(limit) {
+    let result;
+    for (let i = 0; i < 15; i++) result = monitor.sample(.05, true, limit) || result;
+    return result;
+  }
+  windowAt20(0);
+  const down = windowAt20(0);
+  assert.ok(down.scale < .8);
+  windowAt20(0);
+  const first = windowAt20(30);
+  assert.equal(first.scale, down.scale);
+  assert.equal(first.resize, false);
+  assert.ok(windowAt20(30).scale < first.scale);
+});

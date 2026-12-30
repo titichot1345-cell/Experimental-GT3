@@ -6,7 +6,7 @@ export const presets = {
 
 export function createMonitor(mobile) {
   let duration = 0, frames = 0, fast = 0, slow = 0, loadTime = 0;
-  let preset, scale;
+  let preset, scale, activeLimit;
   function configure(name, load) {
     preset = presets[name] || presets[mobile ? 'medium' : 'high'];
     scale = preset.scale;
@@ -15,6 +15,11 @@ export function createMonitor(mobile) {
     return { ...preset };
   }
   function sample(dt, auto, limit = 0) {
+    // A cap change invalidates FPS samples and streaks, but not the current scale.
+    if (limit !== activeLimit) {
+      activeLimit = limit;
+      duration = frames = fast = slow = 0;
+    }
     if (dt <= 0) return null;
     duration += dt;
     frames++;

@@ -187,8 +187,9 @@ export function createRace(course, count = 4, fleet = [], laps = 1, stintOptions
     }
     updatePlayer(input);
     for (let i = 0; i < cars.length; i++) {
-      recordCrossings(cars[i], previous[i], session.time, course.length, totalLaps);
+      recordCrossings(cars[i], previous[i], session.time, course.length, totalLaps, STEP);
     }
+    if (player.finish !== null) session.time = player.finish;
     session.position = orderedCars(cars).indexOf(player) + 1;
   }
   return { physics, session, player, cars, tick, recover: place, standings: () => orderedCars(cars) };

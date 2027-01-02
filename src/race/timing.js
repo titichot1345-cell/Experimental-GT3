@@ -10,12 +10,14 @@ export function newTiming() {
     best: null, last: null };
 }
 
-export function recordCrossings(car, from, time, length, total) {
+export function recordCrossings(car, from, endTime, length, total, step = 0) {
   const t = car.timing;
   if (car.finish !== null || car.distance <= from) return;
   while (t.nextGate <= total * 3) {
     const gate = (t.nextGate / 3) * length;
     if (from >= gate || car.distance < gate) break;
+    const fraction = (gate - from) / (car.distance - from);
+    const time = endTime - (1 - fraction) * step;
     if (t.nextGate === 0) {
       t.lapStart = t.sectorStart = time;
     } else {
